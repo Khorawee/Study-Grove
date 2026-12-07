@@ -85,3 +85,15 @@ Passed 65 module syntax and import checks, all 33 automated tests, the portable 
 The revised plan reserves eight flexible buffer days after accounting for the 112 days in the 16 study weeks. It emphasizes implementing Linear Regression and KNN, then extending a Mini Transformer into a Mini Language Model. The final benchmark changes one variable and records parameter count, inference time, and validation loss.
 
 The first two weeks each offer an editable Daily Planner task with five exercise criteria saved as subtasks. The updated build passed 65 module checks and 33 automated tests. Edge verified that the Week 2 checklist saved to the planner and retained its checked subtask when reopened.
+
+## Workspace motion
+
+The desktop workspace now reveals sections as they enter view, staggers visible content on navigation, and gives the dashboard hero a subtle scroll parallax effect. A gold and burgundy progress line reflects the current scroll position. Navigation selection, buttons, quick links, dialogs, and notices have motion feedback. The workspace respects both the system reduced-motion preference and the app's Reduced setting.
+
+Verified 66 module syntax and import checks, 33 automated tests, and the portable build. The Edge acceptance scenario checks scroll progress, the active navigation animation, the scroll position after navigation, and the task dialog animation.
+
+## Cinematic dashboard entrance
+
+The dashboard now uses a short scroll-linked library scene. The hero stays at the top while the artwork pushes in toward the window and the foreground copy drifts upward. Mouse position changes the light and camera offset, and the library button follows nearby pointer movement. Go to dashboard moves focus to the overview and skips the scene. Reduced Motion removes the sticky sequence, camera effects, and pointer tracking.
+
+The Edge acceptance scenario verifies the sticky hero position, interpolated scroll progress, mouse-reactive lighting, and existing navigation and dialog motion. The 66-module check, 33 automated tests, and portable build passed.

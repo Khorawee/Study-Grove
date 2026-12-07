@@ -23,7 +23,29 @@ new MutationObserver(()=>{notice=document.querySelector('#notice').textContent||
 const result=document.createElement('output');result.id='browser-result';document.body.append(result);
 try{
  await wait(()=>document.querySelector('.hero'),'Home');
+ const revealBar=document.querySelector('.grove-scroll-progress');
+ if(!revealBar)throw Error('Scroll progress indicator missing');
+ const libraryStage=document.querySelector('.hero');
+ const sceneTravel=libraryStage.parentElement.offsetHeight-libraryStage.offsetHeight;
+ if(sceneTravel<100)throw Error('Library scene scroll distance missing');
+ const sceneStart=libraryStage.parentElement.getBoundingClientRect().top;
+ window.scrollTo(0,sceneStart+sceneTravel/2-24);
+ await wait(()=>{
+   const depth=Number(libraryStage.style.getPropertyValue('--scene-depth'));
+   return depth>.35&&depth<.65&&Math.abs(libraryStage.getBoundingClientRect().top-24)<2;
+ },'Sticky scene follows scroll');
+ const stageBounds=libraryStage.getBoundingClientRect();
+ libraryStage.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',
+   clientX:stageBounds.left+stageBounds.width*.75,clientY:stageBounds.top+80}));
+ await wait(()=>libraryStage.classList.contains('hero-pointer')&&parseFloat(libraryStage.style.getPropertyValue('--light-x'))>70,'Library light follows mouse');
+ libraryStage.dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'}));
+ window.scrollTo(0,document.scrollingElement.scrollHeight);
+ await wait(()=>Number(revealBar.style.transform.match(/scaleX\((.+)\)/)?.[1])>.9,'Scroll progress responds');
  await go('books','Learning Library');
+ if(getComputedStyle(document.querySelector('.navlink.active')).animationName!=='grove-selection'){
+   throw Error('Navigation animation missing');
+ }
+ if(window.scrollY!==0)throw Error('Navigation did not return to the top');
  document.querySelector('main a[href="#/ai-roadmap"]').click();
  await wait(()=>document.querySelectorAll('.roadmap-phase').length===4,'Four AI roadmap months');
  const weeks=[...document.querySelectorAll('.roadmap-week span')].map(week=>week.textContent);
@@ -44,6 +66,7 @@ try{
  await wait(()=>text().includes(projectTitle),'Roadmap project in workshop');
  await go('home','Home');
  click('+ Add task');document.querySelector('dialog input').value='Acceptance task';
+ if(getComputedStyle(document.querySelector('dialog')).animationName!=='grove-dialog-in')throw Error('Dialog animation missing');
  document.querySelector('dialog input[type=time]').value='09:00';
  document.querySelectorAll('dialog input[type=time]')[1].value='10:00';
  document.querySelector('dialog form').requestSubmit();

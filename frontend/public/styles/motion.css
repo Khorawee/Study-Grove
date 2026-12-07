@@ -1,0 +1,126 @@
+:root {
+ --grove-ease:cubic-bezier(.2,.75,.22,1);
+ --grove-glow:color-mix(in srgb,var(--gold) 28%,transparent);
+}
+.grove-scroll-progress {
+ position:fixed;
+ inset:0 0 auto;
+ height:2px;
+ z-index:12;
+ background:linear-gradient(90deg,var(--wine),var(--gold));
+ box-shadow:0 0 10px var(--grove-glow);
+ transform:scaleX(0);
+ transform-origin:left;
+ pointer-events:none;
+}
+.hero-track { margin-bottom:20px; }
+.hero-track::after { content:""; display:block; height:clamp(130px,16vh,176px); }
+.hero-track .hero {
+ position:sticky;
+ top:24px;
+ min-height:clamp(350px,55vh,610px);
+ border-color:#957956;
+ --scene-depth:0;
+}
+.hero::before {
+ inset:-28px;
+ translate:var(--camera-x,0px) calc(var(--camera-y,0px) + var(--scene-depth,0)*32px);
+ scale:calc(1.05 + var(--scene-depth,0)*.22);
+ transform-origin:75% 54%;
+ transition:translate 200ms var(--grove-ease),scale 180ms var(--grove-ease);
+}
+.hero::after {
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:-1;
+ pointer-events:none;
+ background:radial-gradient(ellipse 30% 58% at var(--light-x,68%) var(--light-y,48%),
+   #eec7894d,transparent 78%),linear-gradient(90deg,#0d1512a8,transparent 74%);
+ opacity:calc(.15 + var(--scene-depth,0)*.5);
+ transition:opacity 250ms ease;
+}
+.hero.hero-pointer::after { opacity:.95; }
+.hero-copy {
+ translate:0 calc(var(--scene-depth,0)*-24px);
+ opacity:calc(1 - var(--scene-depth,0)*.24);
+ transition:translate 180ms var(--grove-ease),opacity 180ms ease;
+}
+.hero .hero-enter {
+ transform:translate(var(--pull-x,0px),var(--pull-y,0px));
+ transition:transform 180ms var(--grove-ease),translate 180ms var(--grove-ease),
+   scale 150ms var(--grove-ease),box-shadow 220ms ease;
+}
+.hero .hero-skip {
+ background:#132019b0;
+ border-color:#a88f62a0;
+ color:#f4e5cb;
+ padding:9px 15px;
+}
+#dashboard-overview { scroll-margin-top:24px; }
+button,.btn,.navlink,.avatar,.quick,summary {
+ transition:translate 180ms var(--grove-ease),scale 150ms var(--grove-ease),
+   background-color 180ms ease,border-color 180ms ease,box-shadow 220ms ease,filter 180ms ease;
+}
+.navlink .icon,.btn .icon,.quick .icon {
+ transition:translate 200ms var(--grove-ease),color 200ms ease;
+}
+@media (hover:hover) and (pointer:fine) {
+ button:hover:not(:disabled),.btn:hover,.avatar:hover {
+   translate:0 -2px;
+   box-shadow:0 4px 16px var(--grove-glow);
+ }
+ .quick:hover {
+   translate:0 -4px;
+   border-color:var(--gold);
+   box-shadow:0 9px 22px var(--grove-glow);
+ }
+ .navlink:hover .icon,.btn:hover .icon:last-child,.quick:hover > .icon:last-child {
+   translate:3px 0;
+   color:var(--gold);
+ }
+}
+button:active:not(:disabled),.btn:active,.navlink:active,.avatar:active,.quick:active {
+ translate:0 1px;
+ scale:.98;
+ transition-duration:80ms;
+}
+.navlink.active { animation:grove-selection 420ms var(--grove-ease); }
+dialog[open] {
+ animation:grove-dialog-in 280ms var(--grove-ease) both;
+}
+dialog[open]::backdrop { animation:grove-backdrop-in 250ms ease both; }
+#notice:not(:empty) { animation:grove-notice-in 250ms var(--grove-ease) both; }
+@keyframes grove-selection {
+ from { box-shadow:inset 2px 0 var(--gold),inset 18px 0 28px var(--grove-glow); }
+ to { box-shadow:inset 2px 0 #bc8380; }
+}
+@keyframes grove-dialog-in {
+ from { opacity:0; translate:0 15px; scale:.98; }
+ to { opacity:1; translate:0 0; scale:1; }
+}
+@keyframes grove-backdrop-in {
+ from { opacity:0; }
+ to { opacity:1; }
+}
+@keyframes grove-notice-in {
+ from { opacity:0; translate:0 8px; }
+ to { opacity:1; translate:0 0; }
+}
+.reduce .grove-scroll-progress { display:none; }
+.reduce .hero-track::after { display:none; }
+.reduce .hero-track .hero { position:relative; top:auto; }
+.reduce .hero::before,.reduce .hero-copy { translate:none; scale:none; opacity:1; }
+.reduce .hero .hero-enter { transform:none; }
+.reduce .hero::after { opacity:.15; transition:none; }
+.reduce dialog::backdrop { animation:none; }
+.reduce :is(button,.btn,.navlink,.avatar,.quick,.icon) { translate:none; scale:none; }
+@media (prefers-reduced-motion:reduce) {
+ .grove-scroll-progress { display:none; }
+ .hero-track::after { display:none; }
+ .hero-track .hero { position:relative; top:auto; }
+ .hero::before,.hero-copy { translate:none; scale:none; opacity:1; }
+ .hero .hero-enter { transform:none; }
+ .hero::after { opacity:.15; }
+ :is(button,.btn,.navlink,.avatar,.quick,.icon) { translate:none; scale:none; }
+}

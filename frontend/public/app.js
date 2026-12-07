@@ -17,6 +17,7 @@ import {planner,skills,dailyQuests} from './features/planning.js';
 import {archive} from './features/archive.js';
 import {career} from './features/career.js';
 import {aiRoadmap,roadmapTitle} from './features/ai-roadmap.js';
+import {animateWorkspace} from './features/workspace-motion.js';
 const pageId=()=>location.hash.replace(/^#\/?/,'')||'home';
 function search(){
  const q=el('input',{type:'search',placeholder:'Find a page or record…','aria-label':'Search workspace',autofocus:true}),list=el('div',{class:'stack'});
@@ -31,7 +32,7 @@ function navigation(id,title){
 }
 function clock(){const now=new Date(),zone=pref('Timezone','Asia/Bangkok');for(const n of document.querySelectorAll('[data-date]'))n.textContent=new Intl.DateTimeFormat(pref('Date language','English')==='Thai'?'th-TH':'en-GB',{timeZone:zone,weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hour12:pref('Clock','24-hour')==='12-hour'}).format(now);tickFocus().catch(e=>say(e.message));}
 const views={home,graph:knowledgeGraph,planner,calendar,quests:dailyQuests,focus,books:library,'ai-roadmap':aiRoadmap,skills,archive,projects:projectPage,journal:()=>board('note','Notes'),cards,internships:career,masters:academic,memories:()=>board('memory','Memories'),analytics,sound,settings};
-let generation=0;
+let generation=0,lastRenderedRoute;
 async function render(){
  const ticket=++generation;window.dispatchEvent(new Event('grove-leave'));const route=pageId(),room=route.startsWith('secret/')?secretFor(route.slice(7)):null,id=room?'secret':route,meta=pages.find(p=>p[0]===id),title=room?.name||meta?.[1]||'Page unavailable';
  document.documentElement.classList.toggle('light',pref('Theme','Dark')==='Light'||(pref('Theme','Dark')==='System'&&matchMedia('(prefers-color-scheme:light)').matches));document.documentElement.classList.toggle('reduce',pref('Motion','Standard')==='Reduced');document.documentElement.style.fontSize=pref('Font size','Standard')==='Large'?'18px':'15px';
@@ -39,9 +40,14 @@ async function render(){
  let content;if(room){const {secretChamber}=await import('./scenes/secret-chamber.js');if(ticket!==generation)return;content=secretChamber(room);}else if(Object.hasOwn(views,id))content=views[id]();else if(['grove','room','tour'].includes(id)){const {world}=await import('./scenes/world.js');if(ticket!==generation)return;content=world(id);}else if(id==='globe'){const {atlas}=await import('./scenes/atlas.js');if(ticket!==generation)return;content=el('div',{class:'stack'},atlas(),targets());}
  else if(['shop','collection','achievements','secret'].includes(id))content=rewards(id);else content=link('Return home','home','btn');
  const group=Object.entries(groups).find(([,items])=>items.some(p=>p[0]===id))?.[0]||'Study';
- $('#main').replaceChildren(...(id==='home'?[]:[el('div',{class:'pagehead'},el('div',{class:'eyebrow'},group),el('h1',{},id==='ai-roadmap'?roadmapTitle:title))]),content);clock();
+ const main=$('#main');
+ main.replaceChildren(...(id==='home'?[]:[el('div',{class:'pagehead'},el('div',{class:'eyebrow'},group),el('h1',{},id==='ai-roadmap'?roadmapTitle:title))]),content);
+ if(lastRenderedRoute!==route)scrollTo(0,0);
+ animateWorkspace(main,lastRenderedRoute!==route);
+ lastRenderedRoute=route;
+ clock();
 }
-window.addEventListener('hashchange',()=>{document.body.classList.remove('navopen');$('#dialog').close();render();scrollTo(0,0);$('#main').focus();});window.addEventListener('grove-change',render);
+window.addEventListener('hashchange',()=>{document.body.classList.remove('navopen');$('#dialog').close();render();$('#main').focus({preventScroll:true});});window.addEventListener('grove-change',render);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search();}if(e.key==='Escape')document.body.classList.remove('navopen');});
 document.addEventListener('click',e=>{if(document.body.classList.contains('navopen')&&!e.target.closest('#sidebar,.menu'))document.body.classList.remove('navopen');});
 window.addEventListener('unhandledrejection',e=>{say(e.reason?.message||'Action failed.');});
