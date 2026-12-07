@@ -1,0 +1,2 @@
+# Architecture
+Browser views send JSON mutations to the same-origin service. A guest cookie identifies the owning workspace. SQLite checks ownership and revision on mutation. A transaction completes a record and inserts its unique reward event together. Calendar and home use the same task records. The client derives totals from persisted activity. The HTTP layer serves only files inside frontend/public.

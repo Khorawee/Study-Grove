@@ -1,0 +1,2 @@
+# Local trust boundaries
+Protect tasks, notes, code and academic records from other browser profiles and other web origins. Restrict Host and Origin, make mutations JSON-only, bind loopback, scope SQL by session, escape text, limit body size and deny framing. Treat local OS users, browser extensions and access to the data directory as trusted. Local HTTP cannot protect data on a public network. Cloud access and uploads require separate review.

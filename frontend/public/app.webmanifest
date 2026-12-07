@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Study Grove",
+  "short_name": "Study Grove",
+  "description": "A private workspace for studying, planning and building.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#192c23",
+  "theme_color": "#192c23",
+  "icons": [
+    {"src":"/assets/app-192.png","type":"image/png","sizes":"192x192","purpose":"any"},
+    {"src":"/assets/app-512.png","type":"image/png","sizes":"512x512","purpose":"any"}
+  ]
+}
