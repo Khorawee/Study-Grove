@@ -1,65 +1,136 @@
 # Study Grove
 
-Study Grove is a single-computer Windows learning workspace with a planner, focus timer, learning and career records, and interactive library scenes. The full product contract is [MASTER_SPEC.md](MASTER_SPEC.md). See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) for tested behavior and remaining work.
+Study Grove คือแอปสำหรับจัดการการเรียนส่วนตัวบน Windows รวมแผนการเรียน งานรายวัน การจับเวลาเรียน บันทึก โค้ด และการวางแผนอาชีพไว้ในพื้นที่ทำงานเดียว โดยมีฉากห้องสมุดสามมิติให้สำรวจ
 
-## Project origin and AI use
+เปิดใช้ผ่านเบราว์เซอร์บนเครื่องเดียว เก็บข้อมูลใน SQLite หรือใช้ไฟล์ HTML แบบพกพาที่เก็บข้อมูลในเบราว์เซอร์
 
-I came up with the original idea for Study Grove and planned the system, including its features and how they work together. I used AI tools to implement that plan, including generating and refining the code.
+![หน้าแดชบอร์ด Study Grove บนเดสก์ท็อป](docs/testing/dashboard-1440.png)
 
-## Run
+## ที่มาของโปรเจกต์และการใช้ AI
 
-Use a maintained, patched Node.js 24 LTS release. This project has zero npm dependencies.
+ผมเป็นผู้คิดแนวคิดของ Study Grove และวางแผนระบบทั้งหมดด้วยตัวเอง ตั้งแต่เป้าหมายของโปรเจกต์ การเลือกฟีเจอร์ ไปจนถึงการกำหนดขั้นตอนใช้งานและการเชื่อมโยงระหว่างระบบ ผมใช้เครื่องมือ AI ช่วยนำแผนนี้ไปพัฒนาเป็นแอป รวมถึงเขียนและปรับแก้โค้ด
+
+## ฟีเจอร์หลัก
+
+| พื้นที่ในแอป | สิ่งที่ทำได้ |
+|---|---|
+| **Daily Planner และ Desk Calendar** | วางแผนงาน กำหนดเวลาและวันครบกำหนด แยกงานเป็นงานย่อย ตั้งงานซ้ำ และดูงานชุดเดียวกันจากปฏิทิน |
+| **Focus Room และ Analytics** | จับเวลาเรียนหรือใช้โหมดนับถอยหลัง เชื่อมเซสชันกับงาน และดูสถิติเวลาเรียนกับกิจกรรมย้อนหลัง |
+| **AI Roadmap และ Learning Library** | เรียนตามแผน AI 120 วัน แบ่งเป็น 16 สัปดาห์กับวันเผื่อ 8 วัน เพิ่มเช็กลิสต์สองสัปดาห์แรกลง Planner และบันทึกโจทย์จากแผนไปยัง Project Workshop |
+| **Knowledge Archive และ Knowledge Graph** | เก็บโค้ดด้วยโฟลเดอร์และแท็ก ดูตัวอย่าง Markdown เปรียบเทียบโค้ดย้อนหลัง และเชื่อมบันทึกด้วยชื่อรายการในรูปแบบ `[[ชื่อรายการ]]` |
+| **Internship Hub และ Master's & Scholarship** | ติดตามการสมัครฝึกงาน วันสัมภาษณ์ แผน GPA หลักสูตร ทุน เอกสาร และค่าใช้จ่ายแยกตามสกุลเงิน |
+| **University Globe** | สำรวจรายชื่อมหาวิทยาลัยตามภูมิภาค และแสดงหมุดของมหาวิทยาลัยเมื่อบันทึกพิกัดพร้อมแหล่ง HTTPS และวันที่ตรวจสอบ |
+| **Library Walk และ Secret Library** | สำรวจฉากห้องสมุดและสวน โต้ตอบกับสัตว์และวัตถุในฉาก ปรับเสียงบรรยากาศ และสะสมไอเทมจากเควสต์หรือห้องที่ปลดล็อก |
+
+## เริ่มใช้งาน
+
+ใช้ **Windows**, **Node.js 24 LTS รุ่น 24.16.0 ขึ้นไปที่ยังได้รับแพตช์** และ **Microsoft Edge หรือ Google Chrome** เปิด PowerShell ที่โฟลเดอร์โปรเจกต์ แอปไม่มีแพ็กเกจ npm เพิ่มเติมที่ต้องติดตั้ง
+
+### โหมด SQLite
 
 ```powershell
-npm start
+node --version
+npm.cmd start
 ```
 
-Open [Study Grove](http://127.0.0.1:4173/) in your browser. The server binds loopback and opens a private workspace without an account. On Windows the database defaults to `%LOCALAPPDATA%\StudyGrove\grove.sqlite`. Set `GROVE_DATA_DIR` to a private directory to use a different database, or `PORT` to change the port. Keep the host and port consistent to retain the browser's guest cookie.
+เปิด [http://127.0.0.1:4173/](http://127.0.0.1:4173/) จากเบราว์เซอร์ เปิดหน้าต่าง PowerShell ไว้ระหว่างใช้งาน และกด `Ctrl+C` เมื่อต้องการหยุดเซิร์ฟเวอร์
 
-## Use offline
+| การตั้งค่า | ค่าเริ่มต้น |
+|---|---|
+| ที่อยู่ | `127.0.0.1:4173` รับการเชื่อมต่อจากเครื่องเดียวกัน |
+| ไฟล์ SQLite บน Windows | `%LOCALAPPDATA%\StudyGrove\grove.sqlite` |
+| เปลี่ยนพอร์ต | ตั้งตัวแปร `PORT` ก่อนรันคำสั่งเริ่มเซิร์ฟเวอร์ |
+| เปลี่ยนโฟลเดอร์ข้อมูล | ตั้งตัวแปร `GROVE_DATA_DIR` เป็นโฟลเดอร์ส่วนตัวก่อนรันเซิร์ฟเวอร์ |
+
+แอปจะเปิดพื้นที่ทำงานด้วยคุกกี้ของเบราว์เซอร์ ให้ใช้โปรไฟล์และ URL เดิมเมื่อต้องการกลับเข้าพื้นที่เดิม หากเปิดแล้วเจอพื้นที่ว่าง ให้ตรวจโปรไฟล์และคุกกี้ก่อน ข้อมูลอาจยังอยู่ในไฟล์ SQLite เดิม
+
+### โหมดพกพา
 
 ```powershell
-npm run build
+npm.cmd run build
 ```
 
-Open `dist/Study-Grove.html` in Edge or Chrome. It contains the app and its artwork. It saves to browser local storage under a separate device workspace. Browser profile settings and file URLs can affect persistence. Export records before replacing your profile or moving the file. Store personal records in a private profile.
+เปิดไฟล์ `dist/Study-Grove.html` ด้วย Edge หรือ Chrome โดยตรง โหมดนี้เปิดใช้ได้โดยไม่ต้องรันเซิร์ฟเวอร์ ข้อมูลจะอยู่ใน localStorage ของเบราว์เซอร์ อีกทางหนึ่งคือเลือก **Settings → Open device workspace** จากแอปที่รันผ่านเซิร์ฟเวอร์
 
-## Verify
+พื้นที่ใช้งานบน SQLite, พื้นที่ในเบราว์เซอร์ และไฟล์ HTML ที่เปิดโดยตรงอาจมีข้อมูลคนละชุด ใช้ **Settings** เพื่อส่งออกและนำเข้ารายการที่รองรับ โดยเฉพาะก่อนย้ายไฟล์หรือเปลี่ยนโปรไฟล์
+
+## Flow การใช้งาน
+
+ตัวอย่างการใช้ Study Grove เพื่อฝึกเขียนโค้ดและติดตามผลการเรียน
+
+```mermaid
+flowchart TD
+    A["เลือกงานใน AI Roadmap"] --> B{"ต้องการบันทึกอะไร"}
+    B -->|"เช็กลิสต์ฝึก"| C["บันทึกลง Daily Planner"]
+    B -->|"โจทย์โปรเจกต์"| D["บันทึกลง Project Workshop"]
+    C --> E["เลือกงานและจับเวลาใน Focus Room"]
+    D --> F["จดวิธีทำและผลทดสอบ"]
+    E --> G["ทบทวนเวลาเรียนใน Analytics"]
+    F --> H["เก็บโค้ดและบันทึกใน Knowledge Archive"]
+```
+
+เริ่มจาก **Study → AI Roadmap** แล้วเปิด **ลงมือทำ 2 สัปดาห์แรก** เลือก **เพิ่มใน Daily Planner** เพื่อกำหนดวันและบันทึกงานพร้อมเช็กลิสต์ หรือเลือก **สร้างโปรเจกต์** ที่โจทย์ในแผนเพื่อเปิดแบบฟอร์มของ Project Workshop
+
+เมื่อตั้งเป้าหมายใน **Daily Quests** สามารถอ้างอิงงานหรือเวลาจากเซสชันที่จบแล้วได้ เมื่อถึงเป้าจึงกดรับรางวัลในหน้าเควสต์
+
+## สถาปัตยกรรมและ Flow ข้อมูล
+
+ส่วนหน้าใช้ HTML, CSS และ JavaScript แบบ ES Modules เซิร์ฟเวอร์ใช้โมดูล HTTP ของ Node.js และเข้าถึง SQLite ผ่าน `node:sqlite` ส่วนฉากสามมิติใช้เรขาคณิตที่สร้างจากโค้ดในแอป
+
+```mermaid
+sequenceDiagram
+    participant UI as เบราว์เซอร์
+    participant API as Node.js API
+    participant DB as SQLite
+    UI->>API: GET /api/state พร้อมคุกกี้พื้นที่ทำงาน
+    API->>DB: อ่านข้อมูลของพื้นที่นั้น
+    DB-->>API: ผลลัพธ์
+    API-->>UI: สถานะสำหรับแสดงหน้า
+    UI->>API: POST /api/state เพื่อบันทึกการแก้ไข
+    alt ข้อมูลและสิทธิ์ถูกต้อง
+        API->>DB: เขียนข้อมูลและข้อมูลที่เกี่ยวข้อง
+        DB-->>API: สถานะล่าสุด
+        API-->>UI: อัปเดตหน้าจอ
+    else สิทธิ์ไม่ตรงหรือข้อมูลเวอร์ชันเก่า
+        API-->>UI: แจ้งข้อผิดพลาด
+    end
+```
+
+เซิร์ฟเวอร์ตรวจเจ้าของรายการและเลขเวอร์ชันเมื่อแก้ไขข้อมูล มี `GET /health` สำหรับตรวจสถานะ และใช้ `GET` กับ `POST /api/state` สำหรับพื้นที่ทำงาน ในโหมดพกพา ส่วนหน้าจะอ่านและบันทึกผ่านตัวจัดเก็บข้อมูลในเบราว์เซอร์
+
+| โฟลเดอร์ | หน้าที่ |
+|---|---|
+| `frontend/public/features/` | หน้าจอและกฎการทำงานของแต่ละฟีเจอร์ |
+| `frontend/public/scenes/` | เรขาคณิต ฉากสามมิติ วัตถุโต้ตอบ และลูกโลก |
+| `frontend/public/offline/` | จัดเก็บข้อมูลสำหรับพื้นที่ทำงานในเบราว์เซอร์ |
+| `backend/` | เซิร์ฟเวอร์ HTTP การตรวจคำขอ และการเข้าถึง SQLite |
+| `database/migrations/` | โครงสร้างฐานข้อมูลและลำดับการปรับ schema |
+| `scripts/` และ `tests/` | เครื่องมือสร้างไฟล์พกพา ตรวจโค้ด และทดสอบระบบ |
+
+รายละเอียดเพิ่มเติมอยู่ใน [สถาปัตยกรรม](ARCHITECTURE.md), [Local API](docs/api/local-api.md) และ [รายการสินทรัพย์ภาพและเสียง](docs/design/ASSETS.md)
+
+## สำรองข้อมูลและเตรียมไฟล์ขึ้น GitHub
+
+- **ส่งออกรายการ** ใช้ **Settings → Export JSON backup** เพื่อเก็บสำเนา และใช้ **Import record backup** เพื่อรวมรายการที่รองรับเข้าสู่พื้นที่ปลายทาง ประวัติบางส่วน ยอดรางวัล และเซสชันที่กำลังทำงานจะไม่ถูกกู้คืนจากการนำเข้า
+- **สำรอง SQLite ทั้งชุด** หยุดเซิร์ฟเวอร์แล้วคัดลอกโฟลเดอร์ข้อมูลไปยังตำแหน่งส่วนตัว เก็บโปรไฟล์เบราว์เซอร์และคุกกี้ที่ใช้เข้าพื้นที่เดิมไว้ด้วย
+- **ก่อนเผยแพร่** ตรวจไฟล์ที่จะส่งขึ้น GitHub ให้มีเฉพาะซอร์ส เอกสาร และสินทรัพย์ที่ตั้งใจเผยแพร่ เก็บ `.env` ฐานข้อมูล SQLite ไฟล์สำรอง JSON และข้อมูลส่วนตัวไว้นอกไฟล์ที่จะเผยแพร่
+
+## ทดสอบและตรวจสถานะ
 
 ```powershell
-npm run check
-npm test
-npm run build
+npm.cmd run check
+npm.cmd test
+npm.cmd run build
 & .\tests\browser-windows.ps1
 ```
 
-The browser checks use a disposable Edge profile. Screenshot evidence is in `docs/testing/`.
-
-## Source
-
-| Location | Purpose |
+| คำสั่ง | ตรวจอะไร |
 |---|---|
-| `frontend/public/features/` | Planner, focus, records, career, and other feature views and rules |
-| `frontend/public/scenes/` | Geometry, view projection, interactions, and atlas |
-| `frontend/public/offline/` | Portable browser persistence |
-| `backend/` | Loopback HTTP service and SQLite repository |
-| `database/migrations/` | SQLite schema and ordered updates |
-| `tests/` | Domain, database, HTTP, and browser checks |
+| `npm.cmd run check` | ไวยากรณ์ JavaScript และการอ้างอิงโมดูลภายใน |
+| `npm.cmd test` | กฎของแอป การทำงานของ SQLite และ HTTP API |
+| `npm.cmd run build` | สร้างไฟล์ HTML แบบพกพา |
+| `& .\tests\browser-windows.ps1` | ทดสอบเส้นทางใช้งานจริงของไฟล์พกพาด้วย Edge และบันทึกภาพใน [docs/testing/](docs/testing/) |
 
-Settings can export a JSON copy of record data and merge the supported records into another workspace. A JSON export also includes ledger and timer snapshots for inspection. The record importer does not reconstruct history, balances, or active sessions. For a complete local server backup, stop the server, then copy the entire data directory to a private location. Preserve the browser profile and guest cookie needed to open the saved workspace.
+เวอร์ชันนี้ออกแบบสำหรับเบราว์เซอร์เดสก์ท็อปบน Windows และใช้งานได้โดยไม่ต้องสมัครบัญชี การซิงก์ข้ามเครื่องและการรองรับมือถืออยู่นอกขอบเขตปัจจุบัน แอปที่รันผ่านเซิร์ฟเวอร์มี manifest และ service worker สำหรับ PWA แล้ว การติดตั้งและเปิดใช้งานในโหมด PWA ยังรอการยืนยัน
 
-### Academic planning, quests, and archive links
-
-Open **Master's & Scholarship** for the GPA plan, projected course grades, exam results and application document checklist. Confirm GPA-bearing credits using your transcript. Planned courses count toward the projection separately from the transcript inputs. Use **Daily Quests** to track completion of a selected task or minutes from finished Focus Sessions. Claim the reward from the quest after reaching its target.
-
-Use **Knowledge Graph** to follow links in your notes and project records. Write a unique existing title between two pairs of square brackets to create a link. Related records and backlinks appear when you select a node.
-
-### Installable workspace
-
-The served application provides an app manifest and a service worker that caches public app files. In a browser that offers installation, use its install command after opening the served app online. **Open device workspace** in Settings opens a browser-stored workspace for offline work. Transfer records explicitly using Settings and a JSON backup. The device workspace and SQLite maintain independent records and timelines. Restart the server after changing source files so the service worker can detect a new app version. The browser activates a waiting version after its old application windows close.
-
-In **Knowledge Archive**, expand **Organize snippet** for tags, category, source links, and a nested folder path. Folder filters include child folders. Markdown snippets have a preview in their detail panel. Source comparison highlights changed lines.
-
-In **Master's & Scholarship**, review application deadlines in the timeline and estimate costs in Funding items. The funding summary reports each currency separately. University Globe shows a campus marker after you save both coordinates, an HTTPS source, and a verification date.
-
-Open **Secret Library** from the sidebar or library bookshelf to visit unlocked rooms. Collectibles appear in **Collection**. Companion names, the cat's coat, animation, and scene discoveries are adjustable in Settings.
+ดู [ข้อกำหนดโปรเจกต์](MASTER_SPEC.md), [ตารางสถานะฟีเจอร์](FEATURE_MATRIX.md), [ผลทดสอบและงานที่เหลือ](DEVELOPMENT_STATUS.md) และ [แนวทางความปลอดภัย](SECURITY.md)
